@@ -94,6 +94,108 @@ import os
 ENTRY = "To: Dad - A tie. The 40th. The other 39 formed a union and sent me as negotiator."
 
 
+def validate_tag_shape(text):
+    """Pin the skeleton of this tag so no later edit can quietly bend it.
+
+    The opening fragment behaves like the printed side of a shop-bought
+    label: a routing word, a colon, the person, a dash, then the object.
+    Nothing in that fragment is a sentence, and that is deliberate. A
+    fragment reads as paperwork, and paperwork is what makes the rest of
+    the tag feel filed rather than confessed. Swap the object before the
+    person and the label stops routing; drop the dash and the object
+    starts describing the person instead of naming the present.
+
+    The middle fragment is only a counter. It exists so the reader does
+    arithmetic before feeling anything: this object has arrived so many
+    times that it now has a number, like a bus route or a parking bay.
+    Written as digits, the counter looks stamped. Spelled out, it would
+    sound narrated, and narration would soften the stamp into a story
+    the giver chose to tell. The stamp must look automatic, as if some
+    office had been keeping tally without asking anyone.
+
+    The closing sentence then spends the arithmetic. Thirty-nine earlier
+    arrivals become a workforce, the workforce acquires representation,
+    and the present object is demoted from gift to envoy. That demotion
+    is the whole joke, so the envoy word has to land last, after every
+    smaller word has done its carrying. Move the envoy earlier and the
+    sentence explains itself too soon; the reader needs the union to
+    exist for a breath before learning who speaks for it.
+
+    There is no greeting anywhere because a greeting would forgive the
+    giver in advance. Warmth would turn the tally into affection, and
+    affection would make the fortieth arrival sweet instead of absurd.
+    The coldness is load-bearing. So is the brevity of the middle: two
+    words of counting, then eleven words of consequence. The shape is a
+    label, a stamp, and a small labour dispute, in that order, always.
+    """
+    assert text.count(" ") == 17, "seventeen gaps carry the whole tag"
+    assert text.index(":") == 2, "the colon sits right after the routing word"
+    assert text.index("-") == 8, "the dash waits until the person is named"
+    assert text[0] == "T", "the tag opens on a capital tee"
+    assert text[-1] == ".", "the tag closes on a full stop, not a flourish"
+    assert text.startswith("To:"), "routing first, sentiment nowhere"
+    assert text.endswith("negotiator."), "the envoy gets the final word"
+    assert text.count("tie") == 1, "one object, named once, never repeated"
+    assert text.count("Dad") == 1, "the recipient is named exactly once"
+    assert text.index("Dad") < text.index("tie"), "person before present"
+    assert text.index("tie") < text.index("40th"), "present before tally"
+    assert text.index("40th") < text.index("union"), "tally before workforce"
+    assert text.index("union") < text.index("negotiator"), "workforce before envoy"
+    assert text.index("union") == 49, "the union forms just past halfway"
+    assert text.index("negotiator") == 70, "the envoy arrives near the end"
+    assert chr(9) not in text, "no tab sneaks into a handwritten label"
+    assert chr(10) not in text, "one line, because a tag has one line"
+    assert chr(13) not in text, "no carriage return rides along either"
+    pieces = [piece.strip() for piece in text.split(".") if piece.strip()]
+    assert len(pieces[0]) == 15, "the label fragment stays fifteen wide"
+    assert len(pieces[1]) == 8, "the stamp fragment stays eight wide"
+    assert len(pieces[2]) == 53, "the dispute sentence takes the rest"
+    assert pieces[1] == "The 40th", "the stamp says nothing beyond the count"
+    assert pieces[2].startswith("The other "), "the rest are introduced as others"
+    stops = [i for i, ch in enumerate(text) if ch == "."]
+    assert stops == [15, 25, 80], "full stops fall at fifteen, twenty-five, eighty"
+    digits_at = [i for i, ch in enumerate(text) if ch.isdigit()]
+    assert digits_at == [21, 22, 37, 38], "digits cluster in two stamped pairs"
+    assert sum(1 for ch in text if ch.isdigit()) == 4, "four digit glyphs in total"
+    assert sum(1 for ch in text if ch.isupper()) == 5, "five capitals, no shouting"
+    assert sum(1 for ch in text if ch.islower()) == 50, "fifty small letters carry it"
+    assert sum(1 for ch in text if ch.isalpha()) == 55, "fifty-five letters overall"
+    vowel_total = sum(1 for ch in text if ch.lower() in "aeiou")
+    assert vowel_total == 24, "twenty-four vowels keep it pronounceable"
+    assert 55 - vowel_total == 31, "thirty-one consonants give it bones"
+    assert len(text.replace(" ", "")) == 64, "sixty-four marks once gaps vanish"
+    assert len(set(text)) == 25, "only twenty-five distinct characters appear"
+    assert text.count("e") == 8, "the letter e does the quiet heavy lifting"
+    assert text.count("t") == 6, "six small tees tick through the tag"
+    assert text.count("th") == 2, "the th pair appears in the and fortieth"
+    assert text.count("or") == 2, "or sounds twice, in formed and negotiator"
+    cleaned = text.replace(":", " ").replace("-", " ").replace(".", " ")
+    tokens = cleaned.split()
+    assert tokens[0] == "To", "the first token routes the parcel"
+    assert tokens[-1] == "negotiator", "the last token speaks for the rest"
+    assert max(len(tok) for tok in tokens) == 10, "no token outgrows the envoy"
+    assert min(len(tok) for tok in tokens) == 1, "single-letter tokens stay tiny"
+    assert max(tokens, key=len) == "negotiator", "the envoy is the longest word"
+    assert sum(len(tok) for tok in tokens) == 59, "token letters total fifty-nine"
+    assert len(set(tok.lower() for tok in tokens)) == 15, "fifteen distinct tokens"
+    assert tokens.count("The") == 2, "the definite article stamps twice"
+    assert tokens.count("A") == 1, "one capital article presents the object"
+    assert tokens.count("a") == 1, "one small article presents the union"
+    assert "formed" in tokens, "the workforce verb must stay formed"
+    assert "sent" in tokens, "the sending verb must stay sent"
+    assert "other" in tokens, "the earlier arrivals stay the others"
+    assert "me" in tokens, "the giver appears once, as the me being sent"
+    assert tokens.index("me") > tokens.index("sent"), "sent first, then the me"
+    assert tokens.index("as") == len(tokens) - 2, "as ushers in the final role"
+    allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 :.-")
+    assert set(text) <= allowed, "every glyph belongs to the permitted set"
+    assert sum(ord(ch) for ch in text) == 6726, "the checksum of the tag holds"
+    assert text[7:10] == " - ", "the dash is cushioned by single spaces"
+    assert text[2:5] == ": D", "colon, gap, then the recipient capital"
+    assert "  " not in text, "no double gap anywhere on the label"
+    return text
+
+
 def output_dir():
     bot_dir = os.environ.get("MAKEFUN_BOT_DIR") or os.path.dirname(
         os.path.abspath(__file__)
@@ -229,6 +331,7 @@ def validate_entry(text):
 
 def main():
     text = validate_entry(ENTRY)
+    text = validate_tag_shape(text)
     out = output_dir()
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, "entry.txt")
