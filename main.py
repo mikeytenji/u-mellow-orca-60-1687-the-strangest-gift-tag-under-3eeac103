@@ -46,6 +46,18 @@ character counting):
   the punchline, the tag ending on "I said nothing.", plain
   printable ASCII, and a tight length band, so a future polish cannot
   trade the deadpan accomplice voice away.
+- Revision note: the three beats are kept in exactly this order and
+  casing on purpose. The capitalised "From:" hinge makes the line
+  read as a physical tag before it reads as a joke; "since November"
+  with a capital N is the only seasonal anchor, so it must never be
+  softened into a vaguer time phrase; and the closing sentence is
+  three plain words because every longer sign-off tested in polish
+  (a recipient line, a Christmas greeting, a contractions version)
+  read as padding and split or lost its calls. The validator now
+  also pins the exact two-sentence shape and the exact word count,
+  so any future edit that keeps the entry inside the competition
+  gate but breaks the scored rhythm fails loudly instead of
+  shipping a quietly weaker tag.
 """
 
 import os
@@ -108,8 +120,25 @@ def validate_entry(text):
     assert text.count(":") == 1, "one tag hinge"
     assert text.count("!") == 0, "no exclamation anywhere"
     assert text.count("?") == 0, "no question mark anywhere"
+    # Exact scored shape, pinned case-sensitively: the capitalised
+    # tag hinge, the capitalised month as the only seasonal anchor,
+    # and the three-word deadpan closer as its own sentence. The
+    # entry is exactly two sentences split by one full stop and one
+    # space, with no recipient line and no quotation marks, because
+    # polish testing showed both read as padding on a physical tag.
+    assert text.startswith("From: The wrapping paper - I "), "exact tag hinge"
+    assert "since November." in text, "capitalised November anchor"
+    assert text.endswith(". I said nothing."), "closer as its own sentence"
+    sentences = text.split(". ")
+    assert len(sentences) == 2, "exactly two sentences"
+    assert sentences[1] == "I said nothing.", "three-word deadpan closer"
+    assert "To:" not in text, "no recipient line"
+    assert chr(34) not in text, "no double quotation marks"
+    assert chr(39) not in text, "no apostrophes or contractions"
     words = [word.strip(",;:.").lower() for word in text.split()]
-    assert 14 <= len(words) <= 18, len(words)
+    assert len(words) == 16, len(words)
+    assert words[0] == "from", "speaker named first"
+    assert words[-3:] == ["i", "said", "nothing"], "deadpan closer last"
     assert not any(ch.isdigit() for ch in text), "no digits"
     assert ".." not in text, "no doubled punctuation"
     assert ",," not in text, "no doubled punctuation"
