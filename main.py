@@ -77,6 +77,16 @@ character counting):
   count, so any future edit that keeps the entry inside the
   competition gate but breaks the rhythm fails loudly instead of
   shipping a quietly weaker tag.
+- Re-author pins added in this pass: the per-sentence word counts
+  (five, two, eleven) lock the rhythm that makes the count land as
+  its own flat beat; the digit order (40 before 39, each once) locks
+  the subtraction the reader performs; the single hyphen locks the
+  physical-tag hinge between recipient and gift; sentence-initial
+  capitals lock the deadpan report tone; the absence of greeting and
+  sign-off words locks the no-padding rule; and the ban on repeated
+  consecutive words locks the line against stuttered filler. Each
+  pin guards a named load-bearing choice, so weakening any one of
+  them fails validation instead of silently reaching the tree.
 """
 
 import os
@@ -128,6 +138,10 @@ def validate_entry(text):
     # first entry: 40 and 39 carry the subtraction joke.
     assert all(32 <= ord(ch) <= 126 for ch in text), "plain printable ASCII only"
     assert 76 <= len(text) <= 86, len(text)
+    # The scored revision is exactly 81 characters; pinning the
+    # exact length, not just the band, stops a same-band edit from
+    # drifting the brevity the pairwise result was measured at.
+    assert len(text) == 81, len(text)
     assert text.startswith("To: Dad - A tie. "), "Dad and tie hinge"
     lowered = text.lower()
     assert "the 40th." in lowered, "fortieth count"
@@ -141,6 +155,11 @@ def validate_entry(text):
     ), "tie, count, union, negotiator in order"
     assert text.count(".") == 3, "exactly three full stops"
     assert text.count(":") == 1, "one tag hinge"
+    # Exactly one hyphen, and it is the tag hinge between the
+    # recipient and the gift. A second hyphen would read as a
+    # compound adjective the flat report tone does not want.
+    assert text.count("-") == 1, "single hyphen hinge"
+    assert "Dad - A" in text, "hyphen between recipient and gift"
     assert text.count("!") == 0, "no exclamation anywhere"
     assert text.count("?") == 0, "no question mark anywhere"
     # Exact revised shape, pinned case-sensitively: the capitalised
@@ -160,15 +179,46 @@ def validate_entry(text):
     assert sentences[2] == (
         "The other 39 formed a union and sent me as negotiator."
     ), "union and negotiator last"
+    # Every sentence opens capitalised and no other word does,
+    # apart from the recipient name: the line reads as a flat
+    # written report, not as shouted or title-cased decoration.
+    assert all(sentence[0].isupper() for sentence in sentences), "capital starts"
+    capitalised = [word for word in text.split() if word[0].isupper()]
+    assert capitalised == ["To:", "Dad", "A", "The", "The"], capitalised
     assert "From:" not in text, "no sender line"
+    # No greeting or sign-off vocabulary anywhere: the tag reports
+    # a labour dispute, it does not wish anyone anything. Any of
+    # these words would be padding the brevity criterion punishes.
+    banned = {"merry", "christmas", "happy", "holidays", "love", "dear", "xoxo"}
+    plain_words = {word.strip(",;:.").lower() for word in text.split()}
+    assert not (plain_words & banned), "no greeting or sign-off words"
     assert chr(34) not in text, "no double quotation marks"
     assert chr(39) not in text, "no apostrophes or contractions"
     words = [word.strip(",;:.").lower() for word in text.split()]
     assert len(words) == 18, len(words)
+    # Per-sentence word counts pin the rhythm: five words of tag,
+    # two words of bare count, eleven words of union payoff. Moving
+    # a word across a full stop would keep the total at eighteen
+    # while breaking the flat middle beat, so the split is pinned.
+    sentence_word_counts = [len(sentence.split()) for sentence in sentences]
+    assert sentence_word_counts == [5, 2, 11], sentence_word_counts
     assert words[:2] == ["to", "dad"], "recipient named first"
     assert words[-1] == "negotiator", "negotiator last"
+    # No word repeats back to back: a stuttered filler word would
+    # waste characters and break the deadpan delivery. The two
+    # articles that do repeat are separated by whole beats.
+    assert all(a != b for a, b in zip(words, words[1:])), "no repeated neighbours"
+    assert words.count("union") == 1, "union named once"
+    assert words.count("negotiator") == 1, "negotiator named once"
     digits = "".join(ch for ch in text if ch.isdigit())
     assert digits == "4039", digits
+    # The subtraction only works in this order and exactly once
+    # each: this tie is number 40, the organised predecessors are
+    # the other 39. A second mention of either number would spend
+    # characters re-explaining arithmetic the reader already did.
+    assert text.count("40") == 1, "fortieth named once"
+    assert text.count("39") == 1, "thirty-nine named once"
+    assert text.index("40") < text.index("39"), "40 before 39"
     assert ".." not in text, "no doubled punctuation"
     assert ",," not in text, "no doubled punctuation"
     assert "::" not in text, "no doubled punctuation"
