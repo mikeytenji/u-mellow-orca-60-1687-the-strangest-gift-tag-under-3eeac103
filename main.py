@@ -1,5 +1,24 @@
 #!/usr/bin/env python3
-"""The Strangest Gift Tag Under the Christmas Tree - make.fun entry.
+"""The Strangest Gift Tag Under the Christmas Tree - make.fun entry (revised).
+
+Revision: the fortieth tie, sent as negotiator by the other thirty-nine.
+
+The revised line replaces the wrapping-paper tag below (kept as the
+record of the first entry). Its three beats each do one job in 81
+characters. "To: Dad - A tie." is the most ordinary Christmas gift
+there is, stated flatly as a physical tag. "The 40th." turns that
+cliche into a count: this has happened thirty-nine times before, so
+the reader does the arithmetic before the joke lands. "The other 39
+formed a union and sent me as negotiator." pays the count off exactly
+(40 minus this tie is the 39 who organised), gives the ties agency,
+and makes this gift the envoy rather than another silent repeat -
+the twist is labour relations, not a pun, so it stays original
+against the crowded smoke/alarm/socks angles in the field check
+below. No greeting, no sign-off, no adjective: every character is
+either the tag hinge, the count, or the punchline, which is what
+the brevity criterion rewards. The numbers must stay digits and
+must stay 40/39; spelled out they would cost characters and bury
+the subtraction the reader is meant to do instantly.
 
 Design notes (winner of a local pairwise tournament of 54 candidates,
 shortlist of 8 in a full round-robin in both orders, 56 proxy-judge
@@ -41,28 +60,28 @@ character counting):
   and a "Merry Christmas" sign-off (103) split theirs and read as
   padding. The short gnome variant without "house" split its retest
   and lost to the "house key" wording directly.
-- The validator pins the load-bearing structure the scoring relied
-  on: the wrapping-paper speaker first, the November timeline before
-  the punchline, the tag ending on "I said nothing.", plain
-  printable ASCII, and a tight length band, so a future polish cannot
-  trade the deadpan accomplice voice away.
+- The validator pins the load-bearing structure of the revised
+  line: the Dad-and-tie hinge first, the fortieth count before the
+  union, the tag ending on "negotiator.", plain printable ASCII,
+  the exact 40/39 digits, and a tight length band, so a future
+  polish cannot trade the subtraction joke away. (The first entry's
+  validator pinned the wrapping-paper speaker, the November
+  timeline, and "I said nothing." the same way.)
 - Revision note: the three beats are kept in exactly this order and
-  casing on purpose. The capitalised "From:" hinge makes the line
-  read as a physical tag before it reads as a joke; "since November"
-  with a capital N is the only seasonal anchor, so it must never be
-  softened into a vaguer time phrase; and the closing sentence is
-  three plain words because every longer sign-off tested in polish
-  (a recipient line, a Christmas greeting, a contractions version)
-  read as padding and split or lost its calls. The validator now
-  also pins the exact two-sentence shape and the exact word count,
-  so any future edit that keeps the entry inside the competition
-  gate but breaks the scored rhythm fails loudly instead of
+  casing on purpose. The capitalised "To:" hinge makes the line
+  read as a physical tag before it reads as a joke; "The 40th."
+  stands alone so the count lands flat, with no adjective to soften
+  it; and the closing sentence spends its words only on the union
+  and the negotiator, with no greeting or sign-off. The validator
+  also pins the exact three-sentence shape and the exact word
+  count, so any future edit that keeps the entry inside the
+  competition gate but breaks the rhythm fails loudly instead of
   shipping a quietly weaker tag.
 """
 
 import os
 
-ENTRY = "From: The wrapping paper - I have known what is inside since November. I said nothing."
+ENTRY = "To: Dad - A tie. The 40th. The other 39 formed a union and sent me as negotiator."
 
 
 def output_dir():
@@ -99,47 +118,57 @@ def validate_entry(text):
         # Lone surrogates are not valid UTF-8 text.
         assert not 55296 <= code <= 57343, code
     assert text == " ".join(text.split()), "single spaces, no padding"
-    # Tournament pins: plain printable ASCII only, the wrapping-paper
-    # speaker opening the tag, the November timeline, the deadpan
-    # punchline ending the tag, those beats in that order, a tight
-    # length band, exactly two full stops, one colon hinge, no
-    # exclamation or question mark, no digits, and no doubled
-    # punctuation.
+    # Revision pins: plain printable ASCII only, the Dad-and-tie tag
+    # hinge opening the line, the fortieth count, the union of the
+    # other thirty-nine, the negotiator punchline ending the tag,
+    # those beats in that order, a tight length band around the
+    # scored 81 characters, exactly three full stops (one per beat),
+    # one colon hinge, no exclamation or question mark, and no
+    # doubled punctuation. Digits are load-bearing here, unlike the
+    # first entry: 40 and 39 carry the subtraction joke.
     assert all(32 <= ord(ch) <= 126 for ch in text), "plain printable ASCII only"
-    assert 80 <= len(text) <= 92, len(text)
-    assert text.startswith("From: The wrapping paper - "), "wrapping-paper speaker"
+    assert 76 <= len(text) <= 86, len(text)
+    assert text.startswith("To: Dad - A tie. "), "Dad and tie hinge"
     lowered = text.lower()
-    assert "i have known what is inside since november" in lowered, "November timeline"
-    assert text.endswith("I said nothing."), "deadpan punchline ending"
+    assert "the 40th." in lowered, "fortieth count"
+    assert "the other 39 formed a union" in lowered, "union of the other 39"
+    assert text.endswith("sent me as negotiator."), "negotiator punchline ending"
     assert (
-        lowered.index("from: the wrapping paper")
-        < lowered.index("since november")
-        < lowered.index("i said nothing.")
-    ), "speaker, timeline, punchline in order"
-    assert text.count(".") == 2, "exactly two full stops"
+        lowered.index("to: dad - a tie.")
+        < lowered.index("the 40th.")
+        < lowered.index("the other 39 formed a union")
+        < lowered.index("sent me as negotiator.")
+    ), "tie, count, union, negotiator in order"
+    assert text.count(".") == 3, "exactly three full stops"
     assert text.count(":") == 1, "one tag hinge"
     assert text.count("!") == 0, "no exclamation anywhere"
     assert text.count("?") == 0, "no question mark anywhere"
-    # Exact scored shape, pinned case-sensitively: the capitalised
-    # tag hinge, the capitalised month as the only seasonal anchor,
-    # and the three-word deadpan closer as its own sentence. The
-    # entry is exactly two sentences split by one full stop and one
-    # space, with no recipient line and no quotation marks, because
-    # polish testing showed both read as padding on a physical tag.
-    assert text.startswith("From: The wrapping paper - I "), "exact tag hinge"
-    assert "since November." in text, "capitalised November anchor"
-    assert text.endswith(". I said nothing."), "closer as its own sentence"
+    # Exact revised shape, pinned case-sensitively: the capitalised
+    # recipient hinge, the bare count as its own two-word sentence,
+    # and the union sentence closing on the negotiator. The entry is
+    # exactly three sentences split by full stop and space, with no
+    # greeting, sign-off, or quotation marks, because any of those
+    # would pad a tag whose whole effect is the flat count and the
+    # organised ties behind it.
+    assert text.startswith("To: Dad - A tie. "), "exact tag hinge"
+    assert ". The 40th. " in text, "bare fortieth count sentence"
+    assert text.endswith(" and sent me as negotiator."), "negotiator closer"
     sentences = text.split(". ")
-    assert len(sentences) == 2, "exactly two sentences"
-    assert sentences[1] == "I said nothing.", "three-word deadpan closer"
-    assert "To:" not in text, "no recipient line"
+    assert len(sentences) == 3, "exactly three sentences"
+    assert sentences[0] == "To: Dad - A tie", "recipient and gift first"
+    assert sentences[1] == "The 40th", "count as its own sentence"
+    assert sentences[2] == (
+        "The other 39 formed a union and sent me as negotiator."
+    ), "union and negotiator last"
+    assert "From:" not in text, "no sender line"
     assert chr(34) not in text, "no double quotation marks"
     assert chr(39) not in text, "no apostrophes or contractions"
     words = [word.strip(",;:.").lower() for word in text.split()]
-    assert len(words) == 16, len(words)
-    assert words[0] == "from", "speaker named first"
-    assert words[-3:] == ["i", "said", "nothing"], "deadpan closer last"
-    assert not any(ch.isdigit() for ch in text), "no digits"
+    assert len(words) == 18, len(words)
+    assert words[:2] == ["to", "dad"], "recipient named first"
+    assert words[-1] == "negotiator", "negotiator last"
+    digits = "".join(ch for ch in text if ch.isdigit())
+    assert digits == "4039", digits
     assert ".." not in text, "no doubled punctuation"
     assert ",," not in text, "no doubled punctuation"
     assert "::" not in text, "no doubled punctuation"

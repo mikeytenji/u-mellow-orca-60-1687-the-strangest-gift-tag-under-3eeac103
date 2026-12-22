@@ -8,9 +8,21 @@ Entry for the make.fun bounty "The Strangest Gift Tag Under the
 Christmas Tree":
 https://make.fun/bounty/u-mellow-orca-60-1687-the-strangest-gift-tag-under-3eeac103
 
-> From: The wrapping paper - I have known what is inside since November. I said nothing.
+> To: Dad - A tie. The 40th. The other 39 formed a union and sent me as negotiator.
 
-The line is the winner of a local pairwise tournament: 54 candidates
+Revised entry (81 characters, inside the 120-character gate). The
+three beats each do one job: "To: Dad - A tie." is the most ordinary
+Christmas gift there is, stated flatly as a physical tag; "The
+40th." turns that cliche into a count, so the reader does the
+arithmetic before the joke lands; and "The other 39 formed a union
+and sent me as negotiator." pays the count off exactly - 40 minus
+this tie is the 39 who organised - giving the ties agency and
+making this gift their envoy rather than another silent repeat. No
+greeting, no sign-off, no adjective: every character is the tag
+hinge, the count, or the punchline. It replaces the first entry
+below, the wrapping-paper tag that won the original tournament.
+
+The first line was the winner of a local pairwise tournament: 54 candidates
 across many gift-tag angles, a shortlist of 8 in a full round-robin
 in both orders (56 proxy-judge calls with the official brief
 verbatim), then three polish rounds against the runner-up, scored
@@ -46,9 +58,10 @@ or normalised away before it is measured: strict UTF-8 text of 1 to
 120 characters, not whitespace only, no leading or trailing
 whitespace, and no control characters (C0, DEL, or C1, checked by
 code point) or Unicode line/paragraph separators. The validator also
-pins what the tournament scored: plain printable ASCII, the
-wrapping-paper speaker opening the tag, the November timeline, the
-tag literally ending on "I said nothing.", those beats in that
-order, a tight 80 to 92 character band, exactly two full stops and
-one colon hinge, no exclamation or question mark, no digits, and no
-doubled punctuation.
+pins the revised line's load-bearing structure: plain printable
+ASCII, the Dad-and-tie hinge opening the tag, the fortieth count,
+the union of the other 39, the tag literally ending on
+"negotiator.", those beats in that order, a tight 76 to 86
+character band, exactly three full stops and one colon hinge, the
+exact 40/39 digits, no exclamation or question mark, and no doubled
+punctuation.
